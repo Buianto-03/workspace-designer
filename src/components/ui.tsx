@@ -87,9 +87,20 @@ export function Confetti() {
   );
 }
 
-export function shareUrl(cfg: Config) {
+function shareUrl(cfg: Config) {
   const url = new URL(window.location.href);
   url.search = "";
   url.searchParams.set("s", encodeConfig(cfg));
   return url.toString();
+}
+
+/** Copies a link that rebuilds this setup; falls back to a prompt where the clipboard is blocked. */
+export async function copyShareLink(cfg: Config, onCopied: () => void) {
+  const url = shareUrl(cfg);
+  try {
+    await navigator.clipboard.writeText(url);
+    onCopied();
+  } catch {
+    window.prompt("Copy this link", url);
+  }
 }

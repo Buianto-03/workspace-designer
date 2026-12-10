@@ -7,6 +7,8 @@
   --color-coral: #ff6b4a;
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-bricolage);
+  --shadow-card: 0 20px 60px -30px rgba(15, 60, 55, 0.45);
+  --shadow-cta: 0 8px 24px -8px rgba(255, 107, 74, 0.8);
 }
 
 body {

@@ -9,7 +9,7 @@ An interactive tool for monis.rent customers. A freelancer who just landed in Ba
 - **Pick a desk** (3 options). The two adjustable desks get a **Sit / Stand** toggle. The desk rises with a spring animation and everything on it rides along. The dual-motor desk's control panel shows the real height (74 → 118 cm).
 - **Pick a chair** (4 options, including a balance ball).
 - **Add accessories**: screens (laid out beside your laptop, lamp and plants so nothing overlaps), laptop stand, keyboard and mouse, lamp, webcam (it snaps onto your middle monitor), headphones, a spinning desk fan, plants, and room items: rug, bean bag, whiteboard, fairy lights, surfboard 🏄.
-- **True to scale**: everything at desk depth is drawn at 3 units per real centimetre (desk 74 / 118 cm high, 24" monitor 54 cm wide, 44 cm keyboard…). A **desk space meter** shows how many cm are left, and the app won't let you put more on a desk than would fit in real life ("No room, needs 54 cm"), so what you rent is what you saw.
+- **True to scale**: everything at desk depth is drawn at 3 units per real centimetre (desk 74 / 118 cm high, 24" monitor 54 cm wide, 44 cm keyboard…). A **desk space meter** shows how many cm are left. You can still put more on a desk than would fit in real life, but the app warns you: the extra gear hangs off the desk edges in the preview, and the meter, the stage and checkout show how many cm you're over. So what you rent is what you saw.
 - **Live preview**: every item is hand-drawn SVG and drops into the room as you add it. **Click anything in the room** to jump to it in the catalogue.
 - **Day / Sunset / Night**: the view of Bali outside the window changes. At night the monitors glow, the lamp throws light, and the fairy lights turn on.
 - **Start from a vibe**: 4 presets (Essentials, Founder, Battle Station, Surf & Ship), plus **🎲 Surprise me**.
@@ -27,7 +27,7 @@ I designed it the way the user thinks: *"what will my desk look like?"*, not *"w
 - **Hand-made SVG art** (`src/components/art.tsx`) instead of product photos. All items share one coordinate system and one style, so they compose into a coherent scene. The same components render both the room and the catalogue thumbnails. There are no image assets, the scene stays crisp at any size, and it's easy to animate.
 - **Motion** (`motion/react`) for spring animations: items dropping in, desk height, chair sliding aside when you stand, tab pill, price ticker, confetti.
 - **Zustand** (with `persist`) for state: one small store, selectors with `useShallow`.
-- **Data-driven catalogue** (`src/lib/catalog.ts`). Adding a product is one object plus one drawing. The layout logic (`layoutDesk` in `Scene.tsx`) places things by desk width, so every desk works with every combination.
+- **Data-driven catalogue** (`src/lib/catalog.ts`). Adding a product is one object plus one drawing. The layout logic (`layoutDesk` in `src/lib/layout.ts`) places things by desk width, so every desk works with every combination.
 
 ## Run locally
 

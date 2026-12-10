@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { useShallow } from "zustand/react/shallow";
 import {
   ACCESSORIES,
   CHAIRS,
@@ -10,11 +11,9 @@ import {
   DESKS,
   DESK_BY_ID,
   FOOTPRINT_CM,
-  MAX_SCREENS,
   PRODUCT_BY_ID,
   SCREEN_IDS,
   deskSpace,
-  screenCount,
   trimToDesk,
 } from "./catalog";
 
@@ -24,8 +23,6 @@ interface State extends Config {
   standing: boolean;
   time: TimeOfDay;
   weeks: number;
-  /** last item that changed, used to highlight it in the preview */
-  pulse: { id: string; n: number } | null;
   toast: { msg: string; n: number } | null;
 
   setDesk: (id: string) => void;
@@ -41,8 +38,7 @@ interface State extends Config {
   notify: (msg: string) => void;
 }
 
-let n = 0;
-const pulse = (id: string) => ({ id, n: ++n });
+let toastId = 0;
 
 export const useStore = create<State>()(
   persist(
@@ -51,49 +47,43 @@ export const useStore = create<State>()(
       standing: false,
       time: "day",
       weeks: 4,
-      pulse: null,
       toast: null,
 
       setDesk: (id) => {
         const s = get();
         const d = DESK_BY_ID[id];
         if (!d) return;
+        set({ desk: id, standing: d.adjustable ? s.standing : false });
         const space = deskSpace(id, s.acc);
         if (!space.fits) {
           s.notify(
-            `📏 Your gear needs ${space.used} cm, but the ${d.cm} cm ${d.name} only has ${space.available} cm of usable space. Remove ${space.used - space.available} cm of gear first.`,
+            `⚠️ Your gear needs ${space.used} cm, but the ${d.cm} cm ${d.name} only has ${space.available} cm of usable space, so ${space.used - space.available} cm will hang off the edge.`,
           );
-          return;
         }
-        set({ desk: id, standing: d.adjustable ? s.standing : false, pulse: pulse(id) });
       },
-      setChair: (id) => set({ chair: id, pulse: pulse(id) }),
+      setChair: (id) => set({ chair: id }),
       add: (id) => {
         const s = get();
         const p = PRODUCT_BY_ID[id];
         if (!p) return;
         const q = s.acc[id] ?? 0;
-        if (SCREEN_IDS.includes(id) && screenCount(s.acc) >= MAX_SCREENS) {
-          s.notify(`Max ${MAX_SCREENS} screens. Your neck will thank us 🙏`);
-          return;
-        }
         if (q >= (p.max ?? 1)) {
           s.notify(`You already have the ${p.name}.`);
           return;
         }
         const next = { ...s.acc, [id]: q + 1 };
+        set({ acc: next });
+        // Over-full desks are allowed: warn instead of blocking, the scene shows the overhang.
         const space = deskSpace(s.desk, next);
         if (!space.fits) {
           const before = deskSpace(s.desk, s.acc);
-          const free = before.available - before.used;
+          const free = Math.max(0, before.available - before.used);
           const extra = space.used - before.used; // item width + gap to its neighbour
           const gap = extra - FOOTPRINT_CM[id];
           s.notify(
-            `📏 No room: the ${p.name} needs ${extra} cm (${FOOTPRINT_CM[id]} cm${gap ? ` + ${gap} cm gap` : ""}), only ${free} cm free. Remove something or pick a bigger desk.`,
+            `⚠️ Added, but it doesn't fit: the ${p.name} needs ${extra} cm (${FOOTPRINT_CM[id]} cm${gap ? ` + ${gap} cm gap` : ""}), only ${free} cm was free. Your desk is now ${space.used - space.available} cm over.`,
           );
-          return;
         }
-        set({ acc: { ...s.acc, [id]: q + 1 }, pulse: pulse(id) });
       },
       remove: (id) =>
         set((s) => {
@@ -109,7 +99,7 @@ export const useStore = create<State>()(
           delete acc[id];
           return { acc };
         }),
-      apply: (c) => set({ desk: c.desk, chair: c.chair, acc: { ...c.acc }, standing: false, pulse: pulse(c.desk) }),
+      apply: (c) => set({ desk: c.desk, chair: c.chair, acc: { ...c.acc }, standing: false }),
       surprise: () => {
         const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
         const desk = pick(DESKS).id;
@@ -123,18 +113,18 @@ export const useStore = create<State>()(
         for (const p of ACCESSORIES) {
           if (p.category !== "screens" && Math.random() < 0.45) acc[p.id] = 1;
         }
-        set({ desk, chair, acc: trimToDesk(desk, acc), standing: false, pulse: pulse(desk) });
+        set({ desk, chair, acc: trimToDesk(desk, acc), standing: false });
         get().notify("🎲 Fresh setup rolled! Tweak anything you like.");
       },
       setStanding: (v) => set({ standing: v }),
       setTime: (t) => set({ time: t }),
       setWeeks: (w) => set({ weeks: w }),
       notify: (msg) => {
-        const toast = { msg, n: ++n };
+        const toast = { msg, n: ++toastId };
         set({ toast });
         setTimeout(() => {
           if (get().toast?.n === toast.n) set({ toast: null });
-        }, 2600);
+        }, msg.startsWith("⚠️") ? 4500 : 2600);
       },
     }),
     {
@@ -159,4 +149,5 @@ export const useStore = create<State>()(
   ),
 );
 
-export const selectConfig = (s: State): Config => ({ desk: s.desk, chair: s.chair, acc: s.acc });
+/** The current desk + chair + accessories, stable between renders while they don't change. */
+export const useConfig = (): Config => useStore(useShallow((s) => ({ desk: s.desk, chair: s.chair, acc: s.acc })));

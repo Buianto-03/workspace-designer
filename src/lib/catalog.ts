@@ -162,6 +162,7 @@ export const ACCESSORIES: Product[] = [
     id: "lamp",
     name: "Smart LED Desk Lamp",
     category: "gear",
+    max: 2,
     price: 3,
     blurb: "Warm for the evening, cool for deep focus. Lights up your night shifts.",
     specs: ["Dimmable", "3000–6500 K", "USB-C"],
@@ -189,6 +190,7 @@ export const ACCESSORIES: Product[] = [
     id: "fan",
     name: "Desk Fan",
     category: "gear",
+    max: 2,
     price: 2,
     blurb: "It's Bali. You need this. Trust us.",
     specs: ["Quiet, 3 speeds", "USB powered", "Oscillating"],
@@ -199,6 +201,7 @@ export const ACCESSORIES: Product[] = [
     id: "deskplant",
     name: "Desk Succulent",
     category: "gear",
+    max: 3,
     price: 1,
     blurb: "A tiny green friend who doesn't mind your deadlines.",
     specs: ["Low maintenance", "Terracotta pot"],
@@ -268,7 +271,6 @@ export const PRODUCT_BY_ID: Record<string, Product> = Object.fromEntries(
 );
 export const DESK_BY_ID: Record<string, DeskProduct> = Object.fromEntries(DESKS.map((d) => [d.id, d]));
 
-export const MAX_SCREENS = 3;
 
 /** One scale for everything standing at desk depth: 3 scene units per real centimetre. */
 export const PX_PER_CM = 3;
@@ -303,7 +305,7 @@ export function deskSpace(deskId: string, acc: Record<string, number>) {
   }
   used += Math.max(0, n - 1) * DESK_GAP_CM;
   const available = (desk?.cm ?? 0) - 2 * DESK_EDGE_CM;
-  return { used, available, fits: used <= available };
+  return { used, available, fits: used <= available, over: Math.max(0, used - available) };
 }
 
 /** Drop accessories (small ones first, screens last) until everything fits on the desk. */
@@ -395,10 +397,6 @@ export function weeklyTotal(c: Config): number {
   return t;
 }
 
-export function screenCount(acc: Record<string, number>): number {
-  return SCREEN_IDS.reduce((n, id) => n + (acc[id] ?? 0), 0);
-}
-
 export function itemCount(c: Config): number {
   return 2 + Object.values(c.acc).reduce((a, b) => a + b, 0);
 }
@@ -425,14 +423,5 @@ export function decodeConfig(s: string): Config | null {
     if (!p || (p.category !== "screens" && p.category !== "gear" && p.category !== "room")) continue;
     acc[id] = Math.max(1, Math.min(p.max ?? 1, Number(q ?? 1) || 1));
   }
-  // respect screen limit
-  let screens = 0;
-  for (const id of SCREEN_IDS) {
-    if (!acc[id]) continue;
-    const allowed = Math.max(0, Math.min(acc[id], MAX_SCREENS - screens));
-    if (allowed === 0) delete acc[id];
-    else acc[id] = allowed;
-    screens += allowed;
-  }
-  return { desk, chair, acc: trimToDesk(desk, acc) };
+  return { desk, chair, acc };
 }

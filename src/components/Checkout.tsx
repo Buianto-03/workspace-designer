@@ -1,12 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { AREAS, DURATIONS, PRODUCT_BY_ID, money, weeklyTotal } from "@/lib/catalog";
-import { useStore } from "@/lib/store";
+import { AREAS, DURATIONS, PRODUCT_BY_ID, deskSpace, money, weeklyTotal } from "@/lib/catalog";
+import { useConfig, useStore } from "@/lib/store";
 import { Scene } from "./Scene";
-import { Confetti, Thumb, shareUrl } from "./ui";
+import { Confetti, Thumb, copyShareLink } from "./ui";
 
 function isoIn(days: number) {
   const d = new Date();
@@ -15,11 +15,9 @@ function isoIn(days: number) {
 }
 
 export function Checkout({ onClose }: { onClose: () => void }) {
-  const { desk, chair, acc, standing, time, weeks, setWeeks, removeAll, notify } = useStore(
+  const cfg = useConfig();
+  const { standing, time, weeks, setWeeks, removeAll, notify } = useStore(
     useShallow((s) => ({
-      desk: s.desk,
-      chair: s.chair,
-      acc: s.acc,
       standing: s.standing,
       time: s.time,
       weeks: s.weeks,
@@ -28,7 +26,6 @@ export function Checkout({ onClose }: { onClose: () => void }) {
       notify: s.notify,
     })),
   );
-  const cfg = useMemo(() => ({ desk, chair, acc }), [desk, chair, acc]);
 
   const [area, setArea] = useState(AREAS[0]);
   const [start, setStart] = useState(() => isoIn(2));
@@ -72,15 +69,7 @@ export function Checkout({ onClose }: { onClose: () => void }) {
     setTimeout(() => setState("done"), 1100);
   };
 
-  const copyLink = async () => {
-    const url = shareUrl(cfg);
-    try {
-      await navigator.clipboard.writeText(url);
-      notify("🔗 Setup link copied");
-    } catch {
-      window.prompt("Copy this link", url);
-    }
-  };
+  const copyLink = () => copyShareLink(cfg, () => notify("🔗 Setup link copied"));
 
   return (
     <motion.div
@@ -155,6 +144,11 @@ export function Checkout({ onClose }: { onClose: () => void }) {
             <div className="min-h-0 bg-sand/60 p-5 sm:p-7 md:overflow-y-auto">
               <h2 className="font-display text-2xl font-bold tracking-tight">Your setup</h2>
               <p className="text-sm text-ink/60">Delivered, assembled and picked up again by our team.</p>
+              {deskSpace(cfg.desk, cfg.acc).over > 0 && (
+                <p className="mt-2 rounded-xl bg-coral/10 px-3 py-2 text-xs font-medium text-coral">
+                  ⚠️ This gear is {deskSpace(cfg.desk, cfg.acc).over} cm wider than the desk top, so some of it won&apos;t fit on the desk.
+                </p>
+              )}
               <div className="mt-4 overflow-hidden rounded-2xl ring-1 ring-ink/5">
                 <Scene config={cfg} standing={standing} time={time} interactive={false} className="aspect-[1000/640] w-full" />
               </div>
@@ -268,7 +262,7 @@ export function Checkout({ onClose }: { onClose: () => void }) {
               <button
                 type="submit"
                 disabled={state === "sending"}
-                className="mt-4 w-full rounded-full bg-coral py-3.5 font-semibold text-white shadow-[0_8px_24px_-8px_rgba(255,107,74,.8)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-70"
+                className="mt-4 w-full rounded-full bg-coral py-3.5 font-semibold text-white shadow-cta transition hover:brightness-105 active:scale-[.98] disabled:opacity-70"
               >
                 {state === "sending" ? "Reserving your setup…" : `Rent this setup · ${money(total)}`}
               </button>

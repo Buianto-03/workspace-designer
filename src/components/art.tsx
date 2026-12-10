@@ -8,6 +8,7 @@
 
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { MONITOR_DIMS, MONITOR_NECK } from "@/lib/layout";
 
 /**
  * Scale: everything at desk depth is drawn at 3 scene units per real cm (see PX_PER_CM in catalog).
@@ -85,7 +86,8 @@ function Top({ h, instant, children }: { h: number; instant?: boolean; children:
   );
 }
 
-export function BambooDesk({ half = 180 }: { half?: number; h?: number; instant?: boolean }) {
+/** Fixed-height desk, so it ignores the sit/stand height. */
+export function BambooDesk({ half = 180 }: { half?: number }) {
   const h = SIT_H;
   const legX = half - 16;
   const joints = [0.25, 0.55, 0.85];
@@ -308,13 +310,6 @@ export function ChairArt({ id }: { id: string }) {
 
 /* --------------------------------------------------------------------- Screens */
 
-export const MONITOR_DIMS: Record<string, { w: number; h: number; curved?: boolean }> = {
-  // real panel sizes: 24" 54×32 cm, 27" 61×36 cm, 34" 21:9 81×36 cm
-  mon24: { w: 162, h: 96 },
-  mon27: { w: 183, h: 108 },
-  mon34: { w: 243, h: 108, curved: true },
-};
-export const MONITOR_NECK = 36; // screen sits ~12 cm above the desk
 
 function ScreenContent({ variant }: { variant: number }) {
   if (variant === 1)
@@ -593,7 +588,7 @@ export function WhiteboardArt() {
   );
 }
 
-export const LIGHT_BULBS = Array.from({ length: 19 }).map((_, i) => {
+const LIGHT_BULBS = Array.from({ length: 19 }).map((_, i) => {
   const x = 40 + i * 51;
   const seg = (x - 40) % 307; // three swags across the wall
   const sag = Math.sin((seg / 307) * Math.PI) * 42;
@@ -643,7 +638,6 @@ export function ProductArt({ id }: { id: string }) {
     case "mon24":
       return <MonitorArt id={id} variant={0} />;
     case "mon27":
-      return <MonitorArt id={id} variant={1} />;
     case "mon34":
       return <MonitorArt id={id} variant={1} />;
     case "laptopstand":
