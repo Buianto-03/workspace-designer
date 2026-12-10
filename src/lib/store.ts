@@ -68,7 +68,7 @@ export const useStore = create<State>()(
         if (!p) return;
         const q = s.acc[id] ?? 0;
         if (q >= (p.max ?? 1)) {
-          s.notify(`You already have the ${p.name}.`);
+          s.notify((p.max ?? 1) > 1 ? `That's the most: ${p.max} × ${p.name} per setup.` : `You already have the ${p.name}.`);
           return;
         }
         const next = { ...s.acc, [id]: q + 1 };

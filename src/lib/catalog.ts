@@ -265,7 +265,7 @@ export const ACCESSORIES: Product[] = [
   },
 ];
 
-export const ALL_PRODUCTS: Product[] = [...DESKS, ...CHAIRS, ...ACCESSORIES];
+const ALL_PRODUCTS: Product[] = [...DESKS, ...CHAIRS, ...ACCESSORIES];
 export const PRODUCT_BY_ID: Record<string, Product> = Object.fromEntries(
   ALL_PRODUCTS.map((p) => [p.id, p]),
 );

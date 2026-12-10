@@ -31,7 +31,8 @@ export function ProductCard({ p, flash }: { p: Product; flash?: number }) {
   }, [flash]);
 
   const choose = () => (p.category === "desk" ? setDesk(p.id) : setChair(p.id));
-  const tooSmall = p.category === "desk" && !selected && !deskSpace(p.id, acc).fits;
+  const deskOver = p.category === "desk" && !selected ? deskSpace(p.id, acc).over : 0;
+  const tooSmall = deskOver > 0;
   const noRoom =
     !single && FOOTPRINT_CM[p.id] !== undefined && qty < max && !deskSpace(desk, { ...acc, [p.id]: qty + 1 }).fits;
 
@@ -89,7 +90,7 @@ export function ProductCard({ p, flash }: { p: Product; flash?: number }) {
                     : "bg-ink text-white hover:bg-ink/90 active:scale-[.98]"
               }`}
             >
-              {selected ? "In your setup" : tooSmall ? `Choose · ${deskSpace(p.id, acc).over} cm too small ⚠️` : "Choose"}
+              {selected ? "In your setup" : tooSmall ? `Choose · ${deskOver} cm too small ⚠️` : "Choose"}
             </button>
           ) : qty === 0 ? (
             <button

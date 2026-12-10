@@ -68,8 +68,10 @@ export default function Designer() {
       if (shared) {
         apply(shared);
         notify("👋 Someone shared their dream setup with you!");
-        window.history.replaceState(null, "", window.location.pathname);
+      } else if (s) {
+        notify("That shared link looks broken, so here's your own setup.");
       }
+      if (s) window.history.replaceState(null, "", window.location.pathname);
       setReady(true);
     });
   }, [apply, notify]);

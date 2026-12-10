@@ -87,7 +87,7 @@ function Top({ h, instant, children }: { h: number; instant?: boolean; children:
 }
 
 /** Fixed-height desk, so it ignores the sit/stand height. */
-export function BambooDesk({ half = 180 }: { half?: number }) {
+function BambooDesk({ half = 180 }: { half?: number }) {
   const h = SIT_H;
   const legX = half - 16;
   const joints = [0.25, 0.55, 0.85];
@@ -119,7 +119,7 @@ export function BambooDesk({ half = 180 }: { half?: number }) {
   );
 }
 
-export function MechanicalDesk({ half = 210, h = SIT_H, instant }: { half?: number; h?: number; instant?: boolean }) {
+function MechanicalDesk({ half = 210, h = SIT_H, instant }: { half?: number; h?: number; instant?: boolean }) {
   const cx = half - 40;
   return (
     <g>
@@ -146,7 +146,7 @@ export function MechanicalDesk({ half = 210, h = SIT_H, instant }: { half?: numb
   );
 }
 
-export function DualMotorDesk({ half = 240, h = SIT_H, instant }: { half?: number; h?: number; instant?: boolean }) {
+function DualMotorDesk({ half = 240, h = SIT_H, instant }: { half?: number; h?: number; instant?: boolean }) {
   const cx = half - 45;
   const cm = h > (SIT_H + STAND_H) / 2 ? 118 : 74;
   return (
@@ -205,7 +205,7 @@ function StarBase({ color = "#2a2b2f", wheel = "#151517" }: { color?: string; wh
   );
 }
 
-export function MeshChair() {
+function MeshChair() {
   return (
     <g>
       <StarBase />
@@ -231,7 +231,7 @@ export function MeshChair() {
   );
 }
 
-export function RattanChair() {
+function RattanChair() {
   return (
     <g>
       {/* back legs */}
@@ -261,7 +261,7 @@ export function RattanChair() {
   );
 }
 
-export function ExecutiveChair() {
+function ExecutiveChair() {
   return (
     <g>
       <StarBase color="#b9bec4" wheel="#2a2b2f" />
@@ -289,7 +289,7 @@ export function ExecutiveChair() {
   );
 }
 
-export function BallChair() {
+function BallChair() {
   return (
     <g>
       <circle cx={0} cy={-62} r={62} fill="url(#ballShine)" />

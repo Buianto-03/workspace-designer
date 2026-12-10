@@ -8,10 +8,12 @@ import { useConfig, useStore } from "@/lib/store";
 import { Scene } from "./Scene";
 import { Confetti, Thumb, copyShareLink } from "./ui";
 
+/** Local date `days` from today as YYYY-MM-DD (toISOString would give the UTC date). */
 function isoIn(days: number) {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export function Checkout({ onClose }: { onClose: () => void }) {
@@ -60,11 +62,15 @@ export function Checkout({ onClose }: { onClose: () => void }) {
 
   const nameErr = !name.trim() ? "Tell us who to deliver to" : "";
   const emailErr = !/^\S+@\S+\.\S+$/.test(email) ? "We need a valid email for the confirmation" : "";
+  const minStart = isoIn(1);
+  // ISO dates compare as strings; an empty field fails too
+  const startErr = !(start >= minStart) ? "Pick a start date from tomorrow on" : "";
+  const over = deskSpace(cfg.desk, cfg.acc).over;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (nameErr || emailErr) return;
+    if (nameErr || emailErr || startErr) return;
     setState("sending");
     setTimeout(() => setState("done"), 1100);
   };
@@ -110,7 +116,7 @@ export function Checkout({ onClose }: { onClose: () => void }) {
                 <h2 className="mt-3 font-display text-3xl font-bold tracking-tight">Your Bali office is on its way!</h2>
                 <p className="mt-2 text-ink/70">
                   Thanks {name.split(" ")[0]}! We&apos;ve reserved your setup. Our team will confirm delivery to <b>{area}</b> on{" "}
-                  <b>{new Date(start).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</b> via {email}.
+                  <b>{new Date(`${start}T00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</b> via {email}.
                 </p>
                 <div className="mt-5 rounded-2xl bg-sand p-4 text-sm">
                   <div className="flex justify-between">
@@ -144,9 +150,9 @@ export function Checkout({ onClose }: { onClose: () => void }) {
             <div className="min-h-0 bg-sand/60 p-5 sm:p-7 md:overflow-y-auto">
               <h2 className="font-display text-2xl font-bold tracking-tight">Your setup</h2>
               <p className="text-sm text-ink/60">Delivered, assembled and picked up again by our team.</p>
-              {deskSpace(cfg.desk, cfg.acc).over > 0 && (
+              {over > 0 && (
                 <p className="mt-2 rounded-xl bg-coral/10 px-3 py-2 text-xs font-medium text-coral">
-                  ⚠️ This gear is {deskSpace(cfg.desk, cfg.acc).over} cm wider than the desk top, so some of it won&apos;t fit on the desk.
+                  ⚠️ This gear is {over} cm wider than the desk top, so some of it won&apos;t fit on the desk.
                 </p>
               )}
               <div className="mt-4 overflow-hidden rounded-2xl ring-1 ring-ink/5">
@@ -222,11 +228,13 @@ export function Checkout({ onClose }: { onClose: () => void }) {
                   <span className="mb-1 block font-medium">Start date</span>
                   <input
                     type="date"
-                    min={isoIn(1)}
+                    min={minStart}
                     value={start}
                     onChange={(e) => setStart(e.target.value)}
-                    className="w-full rounded-xl border border-ink/15 px-3 py-2"
+                    aria-invalid={touched && !!startErr}
+                    className={`w-full rounded-xl border px-3 py-2 ${touched && startErr ? "border-coral" : "border-ink/15"}`}
                   />
+                  {touched && startErr && <span className="mt-1 block text-xs text-coral">{startErr}</span>}
                 </label>
               </div>
 
