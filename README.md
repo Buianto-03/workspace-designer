@@ -2,7 +2,7 @@
 
 An interactive tool for monis.rent customers. A freelancer who just landed in Bali can **build their office visually**: pick a desk and a chair, add screens and gear, watch the room change as they go, and rent the whole setup in a couple of clicks.
 
-**Live:** _add your Vercel URL here_
+**Live:** https://workspace-designer-zeta-six.vercel.app/
 
 ## What you can do
 
